@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Fake Account Detector</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gradient-to-r from-purple-600 via-pink-500 to-red-500 min-h-screen flex items-center justify-center">
+
+<div class="bg-white shadow-2xl rounded-2xl p-8 w-full max-w-lg">
+
+    <h1 class="text-3xl font-bold text-center mb-6 text-gray-800">
+        Instagram Fake Account Detector
+    </h1>
+
+    <div class="space-y-4">
+        <input 
+            id="username"
+            type="text"
+            placeholder="Enter Instagram Username"
+            class="w-full p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+        >
+
+        <button 
+            onclick="predictAccount()"
+            class="w-full bg-purple-600 hover:bg-purple-700 text-white p-3 rounded-lg font-semibold transition duration-300"
+        >
+            Analyze Account
+        </button>
+    </div>
+
+    <div id="loading" class="hidden text-center mt-4 text-purple-600 font-semibold">
+        Analyzing account...
+    </div>
+
+    <div id="result" class="mt-6 hidden">
+        <div class="p-4 rounded-lg shadow bg-gray-100">
+            <p><strong>Username:</strong> <span id="res-username"></span></p>
+            <p><strong>Prediction:</strong> <span id="res-prediction"></span></p>
+            <p><strong>Confidence:</strong> <span id="res-prob"></span></p>
+            <hr class="my-2">
+            <p><strong>Followers:</strong> <span id="res-followers"></span></p>
+            <p><strong>Following:</strong> <span id="res-following"></span></p>
+            <p><strong>Posts:</strong> <span id="res-posts"></span></p>
+            <p><strong>Bio Length:</strong> <span id="res-bio"></span></p>
+        </div>
+    </div>
+
+    <div id="error" class="mt-4 text-red-600 text-center hidden"></div>
+
+</div>
+
+<script>
+async function predictAccount() {
+    const username = document.getElementById("username").value;
+    const resultDiv = document.getElementById("result");
+    const errorDiv = document.getElementById("error");
+    const loadingDiv = document.getElementById("loading");
+
+    resultDiv.classList.add("hidden");
+    errorDiv.classList.add("hidden");
+    loadingDiv.classList.remove("hidden");
+
+    try {
+        const response = await fetch("/predict", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ username: username })
+        });
+
+        const data = await response.json();
+        loadingDiv.classList.add("hidden");
+
+        if (!response.ok) {
+            errorDiv.innerText = data.error || "Something went wrong";
+            errorDiv.classList.remove("hidden");
+            return;
+        }
+
+        document.getElementById("res-username").innerText = data.username;
+        document.getElementById("res-prediction").innerText = data.prediction;
+        document.getElementById("res-prob").innerText = 
+            data.probability ? (data.probability * 100).toFixed(2) + "%" : "N/A";
+
+        document.getElementById("res-followers").innerText = data.scraped_data.followers || 0;
+        document.getElementById("res-following").innerText = data.scraped_data.following || 0;
+        document.getElementById("res-posts").innerText = data.scraped_data.posts || 0;
+        document.getElementById("res-bio").innerText = data.scraped_data.bio_length || 0;
+
+        resultDiv.classList.remove("hidden");
+
+    } catch (error) {
+        loadingDiv.classList.add("hidden");
+        errorDiv.innerText = "Server error. Try again.";
+        errorDiv.classList.remove("hidden");
+    }
+}
+</script>
+
+</body>
+</html>
