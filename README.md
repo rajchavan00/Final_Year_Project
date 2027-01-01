@@ -4,6 +4,14 @@
 
 How well can profile features distinguish the two account labels in a sample? The notebook explores the data and evaluates classifiers including a decision tree, random forest and XGBoost. A prediction alone cannot establish who runs an account.
 
+
+## Project brief
+
+- **Objective** — Compare classifiers on the two account labels available in the sample.
+- **Why it matters** — Profile features are easy to collect, but a false flag can affect a genuine user.
+- **Approach** — Start with the notebook and read the confusion matrices before interpreting the Flask prototype.
+- **End goal** — Show which mistakes the classifiers make and where a human would still need to review the result.
+
 ## Explore the models
 
 From a fresh Python environment at the project root, run
